@@ -70,18 +70,61 @@ if(aboutClose){
 
 
 });
+
+// ---------------- HERO SLIDER ----------------
+document.addEventListener("DOMContentLoaded", () => {
+    const slides = document.querySelectorAll(".hero-slide");
+    const dotsWrap = document.querySelector(".hero-dots");
+    const currentNum = document.querySelector(".hero-slide-index .current");
+    const totalNum = document.querySelector(".hero-slide-index .total");
+    const prevBtn = document.querySelector(".hero-arrow.prev");
+    const nextBtn = document.querySelector(".hero-arrow.next");
+
+    if (!slides.length || !dotsWrap || !currentNum || !totalNum) return;
+
+    let index = 0;
+    let timer;
+
+    totalNum.textContent = String(slides.length).padStart(2, "0");
+
+    slides.forEach((_, i) => {
+        const dot = document.createElement("button");
+        dot.className = "dot" + (i === 0 ? " active" : "");
+        dot.addEventListener("click", () => goTo(i));
+        dotsWrap.appendChild(dot);
+    });
+    const dots = document.querySelectorAll(".hero-dots .dot");
+
+    function goTo(i) {
+        slides[index].classList.remove("active");
+        dots[index].classList.remove("active");
+        index = (i + slides.length) % slides.length;
+        slides[index].classList.add("active");
+        dots[index].classList.add("active");
+        currentNum.textContent = String(index + 1).padStart(2, "0");
+        resetTimer();
+    }
+
+    function resetTimer() {
+        clearInterval(timer);
+        timer = setInterval(() => goTo(index + 1), 6000);
+    }
+
+    if (nextBtn) nextBtn.addEventListener("click", () => goTo(index + 1));
+    if (prevBtn) prevBtn.addEventListener("click", () => goTo(index - 1));
+
+    resetTimer();
+});
+
+// ---------------- HEADER / COUNTER / KEY-PAIN (page-wide, run after parse via defer) ----------------
 const header = document.querySelector('.header');
-const slide = document.querySelector(".Home .list");
-const homepage = document.querySelector(".Home");
+const heroSection = document.querySelector(".hero-premium");
 
 const first = document.getElementById("count");
 const second = document.getElementById("count2");
 
 const heading = document.querySelectorAll(".key-pain li");
 const objimg = document.querySelectorAll(".image-point");
-
-let autoInterval;
-let animationTimeout;
 
 let count1 = 0;
 let count2 = 20000;
@@ -94,19 +137,22 @@ let fire = false;
 
 // ---------------- SCROLL HEADER ----------------
 
-window.addEventListener('scroll', () => {
-    header.classList.toggle(
-        'scrolled',
-        window.scrollY > 100
-    );
-});
+if (header) {
+    window.addEventListener('scroll', () => {
+        header.classList.toggle(
+            'scrolled',
+            window.scrollY > 100
+        );
+    });
+}
 
 // ---------------- MOBILE MENU (single source of truth) ----------------
-// This toggles the nav itself, which is what the CSS
-// ".header nav.mobile-active a { display:block }" rule expects.
-// (A duplicate block used to live further down this file and toggled
-// `.header` instead of `.header nav`, which fought with this handler —
-// it has been removed.)
+// This is the ONLY place the mobile menu toggle, hamburger icon
+// animation, and outside-click close are wired up. Do not repeat
+// this logic in any other script file (e.g. premium-conditions.js)
+// — a second identical handler on the same click event toggles the
+// class on and then immediately back off, making the menu look
+// completely unresponsive.
 document.addEventListener("DOMContentLoaded", function () {
 
     const menuBtn = document.querySelector(".fa-bars");
@@ -116,91 +162,18 @@ document.addEventListener("DOMContentLoaded", function () {
 
         menuBtn.addEventListener("click", function () {
             nav.classList.toggle("mobile-active");
+            menuBtn.classList.toggle("icon-active");
         });
 
         // close menu when tapping outside of it
         document.addEventListener("click", function (event) {
             if (!nav.contains(event.target) && nav.classList.contains("mobile-active")) {
                 nav.classList.remove("mobile-active");
+                menuBtn.classList.remove("icon-active");
             }
         });
 
     }
-
-});
-// ---------------- SLIDER ----------------
-const slideNumEl = document.getElementById("currentSlideNum");
-
-
-let automiticallyslide = 7000;
-let currentIndex = 0;
-let timer=2000;
-
-
-function simulation(type){
-
-    const sliderlist = document.querySelectorAll(".Home .list .item");
-
-
-    if(type === "next"){
-
-        slide.appendChild(sliderlist[0]);
-
-        currentIndex++;
-
-        if(currentIndex >= sliderlist.length){
-            currentIndex = 0;
-        }
-
-        homepage.classList.add("next");
-    }
-
-
-    if(type === "per"){
-
-        slide.prepend(sliderlist[sliderlist.length - 1]);
-
-        currentIndex--;
-
-        if(currentIndex < 0){
-            currentIndex = sliderlist.length - 1;
-        }
-
-        homepage.classList.add("per");
-    }
-
- animationTimeout=setTimeout(() => {
-    homepage.classList.remove("next", "per");
-}, timer);
-
-    if(slideNumEl){
-        slideNumEl.textContent = String(currentIndex + 1).padStart(2, "0");
-    }
-}
-
-function autoslide(){
-
-    simulation("next");
-
-}
-
-
-autoInterval = setInterval(autoslide, automiticallyslide);
-
-
-
-homepage.addEventListener("mouseenter",()=>{
-    clearInterval(autoInterval);
- 
-
-});
-
-
-homepage.addEventListener("mouseleave",()=>{
-
-    clearInterval(autoInterval);
-
-    autoInterval = setInterval(autoslide, automiticallyslide);
 
 });
 // ---------------- COUNTER ----------------
@@ -254,7 +227,7 @@ window.addEventListener("scroll",()=>{
 
     if(!fire){
 
-        const homePosition = homepage.offsetTop;
+        const homePosition = heroSection ? heroSection.offsetTop : 0;
 
         const screenBottom = window.scrollY + window.innerHeight;
 
@@ -318,7 +291,7 @@ heading.forEach((title)=>{
 
 });
 
-
+// ---------------- SERVICE CARD SLIDER ----------------
 document.addEventListener('DOMContentLoaded', function () {
 
     const slider = document.querySelector('.service-card');
@@ -326,10 +299,12 @@ document.addEventListener('DOMContentLoaded', function () {
     const prevBtn = document.getElementById('left');
     const nextBtn = document.getElementById('right');
     const dotsContainer = document.querySelector('.service-dots');
-    const serviceContainer = document.querySelector('.service-container');
+    const service2 = document.querySelector('.service2');
 
-    const autoPlay = document.querySelector('.service2').dataset.autoplay === 'true';
-    const delay = parseInt(document.querySelector('.service2').dataset.delay) || 3000;
+    if (!slider || !slides.length || !prevBtn || !nextBtn || !dotsContainer || !service2) return;
+
+    const autoPlay = service2.dataset.autoplay === 'true';
+    const delay = parseInt(service2.dataset.delay) || 3000;
 
     let currentIndex = 0;
     let autoSlideInterval;
@@ -530,233 +505,246 @@ document.addEventListener('DOMContentLoaded', function () {
 
 });
 
-// NOTE: the old duplicate "mobile menu toggle" + "adjustServiceSlider" block
-// that used to live here (targeting `.header` instead of `.header nav`) has
-// been removed — it was fighting with the single mobile-menu handler above.
+// ---------------- TESTIMONIALS (commit) SLIDER ----------------
+(function(){
+    const track = document.querySelector(".commit-content");
+    const dotsContainer = document.querySelector(".commit-dots");
+    const slides = document.querySelectorAll(".commit-contenner");
 
-const track = document.querySelector(".commit-content");
-const dotsContainer = document.querySelector(".commit-dots");
-const slides = document.querySelectorAll(".commit-contenner");
+    if (!track || !dotsContainer || !slides.length) return;
 
-let currentSlide = 0;
-const delay = 4000;
-let autoSlide;
-
-
-
-function createDots(){
-
-    dotsContainer.innerHTML = "";
-
-    let totalDots;
-
-    if(window.innerWidth <= 786){
-
-        totalDots = slides.length;
-
-    }else{
-
-        totalDots = Math.ceil(slides.length / 2);
-
-    }
+    let currentSlide = 0;
+    const delay = 4000;
+    let autoSlide;
 
 
-    for(let i=0; i<totalDots; i++){
 
-        let dot = document.createElement("span");
+    function createDots(){
 
-        dot.classList.add("dot2");
+        dotsContainer.innerHTML = "";
 
-        if(i === 0){
-            dot.classList.add("active2");
+        let totalDots;
+
+        if(window.innerWidth <= 786){
+
+            totalDots = slides.length;
+
+        }else{
+
+            totalDots = Math.ceil(slides.length / 2);
+
         }
 
 
-        dot.addEventListener("click",()=>{
+        for(let i=0; i<totalDots; i++){
 
-            clearInterval(autoSlide);
+            let dot = document.createElement("span");
 
-            goToSlide(i);
+            dot.classList.add("dot2");
 
-            startAuto();
+            if(i === 0){
+                dot.classList.add("active2");
+            }
 
-        });
+
+            dot.addEventListener("click",()=>{
+
+                clearInterval(autoSlide);
+
+                goToSlide(i);
+
+                startAuto();
+
+            });
 
 
-        dotsContainer.appendChild(dot);
+            dotsContainer.appendChild(dot);
+
+        }
 
     }
 
-}
 
 
 
+    function goToSlide(index){
 
-function goToSlide(index){
-
-    currentSlide = index;
-
-
-    let slideMove;
+        currentSlide = index;
 
 
-    if(window.innerWidth <= 786){
-
-        slideMove = index * 101;
-
-    }else if(window.innerWidth >= 786 && window.innerWidth <= 1024){
-
-        slideMove = index * 102;
-
-    }else{
-        slideMove = index * 103;
-    }
-
-
-    track.style.transform =
-    `translateX(-${slideMove}%)`;
-
-
-
-    document.querySelectorAll(".dot2")
-    .forEach(dot=>dot.classList.remove("active2"));
-
-
-    document.querySelectorAll(".dot2")[index]
-    .classList.add("active2");
-
-}
-
-
-
-
-function startAuto(){
-
-    autoSlide = setInterval(()=>{
-
-
-        let total;
+        let slideMove;
 
 
         if(window.innerWidth <= 786){
 
-            total = slides.length;
+            slideMove = index * 101;
+
+        }else if(window.innerWidth >= 786 && window.innerWidth <= 1024){
+
+            slideMove = index * 102;
 
         }else{
-
-            total = Math.ceil(slides.length / 2);
-
+            slideMove = index * 103;
         }
 
 
-        currentSlide = (currentSlide + 1) % total;
-
-
-        goToSlide(currentSlide);
-
-
-    },delay);
-
-}
+        track.style.transform =
+        `translateX(-${slideMove}%)`;
 
 
 
+        document.querySelectorAll(".dot2")
+        .forEach(dot=>dot.classList.remove("active2"));
 
-window.addEventListener("resize",()=>{
 
-    clearInterval(autoSlide);
+        const activeDot = document.querySelectorAll(".dot2")[index];
+        if (activeDot) activeDot.classList.add("active2");
+
+    }
+
+
+
+
+    function startAuto(){
+
+        autoSlide = setInterval(()=>{
+
+
+            let total;
+
+
+            if(window.innerWidth <= 786){
+
+                total = slides.length;
+
+            }else{
+
+                total = Math.ceil(slides.length / 2);
+
+            }
+
+
+            currentSlide = (currentSlide + 1) % total;
+
+
+            goToSlide(currentSlide);
+
+
+        },delay);
+
+    }
+
+
+
+
+    window.addEventListener("resize",()=>{
+
+        clearInterval(autoSlide);
+
+        createDots();
+
+        currentSlide = 0;
+
+        goToSlide(0);
+
+        startAuto();
+
+    });
+
+
 
     createDots();
-
-    currentSlide = 0;
-
     goToSlide(0);
-
     startAuto();
+})();
 
-});
+// ---------------- VIDEO TESTIMONIALS ----------------
+(function(){
+    const videos = [
+      { id: "HDsCri1-oHE", title: "Shoulder Pain" },
+      { id: "dXAhB-GR5Qw", title: "Shoulder Pain" },
+      { id: "exOOeyYZyYs", title: "Neck and Back Pain" }
+    ];
 
+    const mainThumb = document.getElementById("mainThumbnail");
+    const popup = document.querySelector(".video-popup");
+    const iframe = popup ? popup.querySelector("iframe") : null;
+    const nextBtn = document.querySelector(".next-video");
+    const prevBtn = document.querySelector(".prev-video");
+    const nextPopupBtn = document.querySelector(".next-video-popup");
+    const prevPopupBtn = document.querySelector(".prev-video-popup");
+    const playMainBtn = document.getElementById("playMain");
+    const closeBtn = document.querySelector(".video-popup .close-btn");
+    const videoCards = document.querySelectorAll(".video-card");
 
+    if (!mainThumb || !popup || !iframe) return;
 
-createDots();
-goToSlide(0);
-startAuto();
-const videos = [
-  { id: "HDsCri1-oHE", title: "Shoulder Pain" },
-  { id: "dXAhB-GR5Qw", title: "Shoulder Pain" },
-  { id: "exOOeyYZyYs", title: "Neck and Back Pain" }
-];
+    let currentIndex = 0;
+    let autoSlideInterval = null;
+    const AUTO_SLIDE_TIME = 4000;
 
+    function startAutoSlide() {
+        stopAutoSlide();
+        autoSlideInterval = setInterval(nextVideo, AUTO_SLIDE_TIME);
+    }
 
-let autoSlideInterval = null;
-const AUTO_SLIDE_TIME = 4000;
+    function stopAutoSlide() {
+        if (autoSlideInterval) {
+            clearInterval(autoSlideInterval);
+            autoSlideInterval = null;
+        }
+    }
 
-const mainThumb = document.getElementById("mainThumbnail");
-const popup = document.querySelector(".video-popup");
-const iframe = document.querySelector(".video-popup iframe");
+    function updateMainVideo() {
+        mainThumb.src = `https://img.youtube.com/vi/${videos[currentIndex].id}/hqdefault.jpg`;
+    }
 
-function startAutoSlide() {
-  stopAutoSlide();
-  autoSlideInterval = setInterval(nextVideo, AUTO_SLIDE_TIME);
-}
+    function openPopup() {
+        stopAutoSlide();
+        popup.style.display = "flex";
+        iframe.src = `https://www.youtube.com/embed/${videos[currentIndex].id}?autoplay=1`;
+    }
 
-function stopAutoSlide() {
-  if (autoSlideInterval) {
-    clearInterval(autoSlideInterval);
-    autoSlideInterval = null;
-  }
-}
+    function closePopup() {
+        popup.style.display = "none";
+        iframe.src = "";
+        startAutoSlide();
+    }
 
-function updateMainVideo() {
-  mainThumb.src = `https://img.youtube.com/vi/${videos[currentIndex].id}/hqdefault.jpg`;
-}
+    function nextVideo() {
+        currentIndex = (currentIndex + 1) % videos.length;
+        updateMainVideo();
+        if (popup.style.display === "flex") {
+            iframe.src = `https://www.youtube.com/embed/${videos[currentIndex].id}?autoplay=1`;
+        }
+    }
 
-function openPopup() {
-  stopAutoSlide();
-  popup.style.display = "flex";
-  iframe.src = `https://www.youtube.com/embed/${videos[currentIndex].id}?autoplay=1`;
-}
+    function prevVideo() {
+        currentIndex = (currentIndex - 1 + videos.length) % videos.length;
+        updateMainVideo();
+        if (popup.style.display === "flex") {
+            iframe.src = `https://www.youtube.com/embed/${videos[currentIndex].id}?autoplay=1`;
+        }
+    }
 
-function closePopup() {
-  popup.style.display = "none";
-  iframe.src = "";
-  startAutoSlide();
-}
+    if (nextBtn) nextBtn.addEventListener("click", nextVideo);
+    if (prevBtn) prevBtn.addEventListener("click", prevVideo);
+    if (nextPopupBtn) nextPopupBtn.addEventListener("click", nextVideo);
+    if (prevPopupBtn) prevPopupBtn.addEventListener("click", prevVideo);
+    if (playMainBtn) playMainBtn.addEventListener("click", openPopup);
+    if (closeBtn) closeBtn.addEventListener("click", closePopup);
 
-function nextVideo() {
-  currentIndex = (currentIndex + 1) % videos.length;
-  updateMainVideo();
-  if (popup.style.display === "flex") {
-    iframe.src = `https://www.youtube.com/embed/${videos[currentIndex].id}?autoplay=1`;
-  }
-}
+    videoCards.forEach((card, index) => {
+        card.addEventListener("click", () => {
+            currentIndex = index;
+            updateMainVideo();
+            openPopup();
+        });
+    });
 
-function prevVideo() {
-  currentIndex = (currentIndex - 1 + videos.length) % videos.length;
-  updateMainVideo();
-  if (popup.style.display === "flex") {
-    iframe.src = `https://www.youtube.com/embed/${videos[currentIndex].id}?autoplay=1`;
-  }
-}
-
-document.querySelector(".next-video").addEventListener("click", nextVideo);
-document.querySelector(".prev-video").addEventListener("click", prevVideo);
-document.querySelector(".next-video-popup").addEventListener("click", nextVideo);
-document.querySelector(".prev-video-popup").addEventListener("click", prevVideo);
-
-document.getElementById("playMain").addEventListener("click", openPopup);
-document.querySelector(".close-btn").addEventListener("click", closePopup);
-
-document.querySelectorAll(".video-card").forEach((card, index) => {
-  card.addEventListener("click", () => {
-    currentIndex = index;
     updateMainVideo();
-    openPopup();
-  });
-});
-
-updateMainVideo();
-startAutoSlide();
+    startAutoSlide();
+})();
 
 // --------------------------------------------------------
                     // backend form
@@ -828,6 +816,11 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // ---------------- CONDITIONS DROPDOWN (navbar) ----------------
+// This is the ONLY place the Conditions dropdown open/close is
+// wired up. Do not repeat this logic in premium-conditions.js —
+// a duplicate handler on the same click toggles the "open" class
+// on and then immediately back off, making the dropdown look
+// completely unresponsive on pages that load both script files.
 document.addEventListener("DOMContentLoaded", () => {
     const dropdown = document.querySelector(".nav-dropdown");
     const toggle = document.querySelector(".nav-dropdown-toggle");

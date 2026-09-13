@@ -116,23 +116,19 @@ function updateScroll() {
 
 });
 const treatments = [
-    { name: "Headaches", page: "single5.html" },
-    { name: "Neck Pain", page: "single2.html" },
-    { name: "Shoulder Pain", page: "single1.html" },
-    { name: "Elbow Pain", page: "single2.html" },
-    {name:"Mid-back Pain ", Page:"single5.html"},
-    {name:"Joint Pain ", Page:"single6.html"},
-    { name: "Low-Back Pain", page: "single2.html" },
-    { name: "Low-Back Pain", page: "single7.html" },
-    { name: "Pelvic Pain", page: "single4.html" },
-    { name: "Hip Pain", page: "single3.html" },
-    { name: "Wrist Pain", page: "single1.html" },
-    { name: "Knee's Pain", page: "single1.html" },
-    { name: "Knee's Pain", page: "single2.html" },
-    { name: "Foot & Ankle Pain", page: "single1.html" },
-    { name: "Heel Pain", page: "single1.html" },
-    { name: "Rehabilitation", page: "single8.html" },
-    { name: "Physiotherapy", page: "single9.html" }
+    { name: "Headaches", page: "headache.html" },
+    { name: "TMJ Syndrome", page: "tmj.html" },
+    { name: "Neck Pain", page: "neck-pain.html" },
+    { name: "Shoulder Pain", page: "shoulder-pain.html" },
+    { name: "Mid-Back Pain", page: "mid-back-pain.html" },
+    { name: "Elbow Pain", page: "elbow-pain.html" },
+    { name: "Low-Back Pain", page: "low-back-pain.html" },
+    { name: "Pelvic Pain", page: "pelvic-pain.html" },
+    { name: "Hips Pain", page: "hips-pain.html" },
+    { name: "Wrist Pain", page: "wrist-pain.html" },
+    { name: "Knee's Pain", page: "knee-pain.html" },
+    { name: "Foot & Ankle Pain", page: "foot-ankle-pain.html" },
+    { name: "Heel Pain", page: "heel-pain.html" }
 ];
 
 const input = document.getElementById("searchInput");
