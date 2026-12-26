@@ -201,14 +201,14 @@ header nav a:active::before {
     max-width: 620px;
 }
 .hero-slide .hero-eyebrow,
-.hero-slide h1,
+.hero-slide h1, .hero-slide h2,
 .hero-slide p,
 .hero-slide .hero-cta-row{
     opacity: 0;
     transform: translateY(28px);
 }
 .hero-slide.active .hero-eyebrow{ animation: heroRise .7s ease .35s forwards; }
-.hero-slide.active h1{             animation: heroRise .7s ease .55s forwards; }
+.hero-slide.active h1, .hero-slide.active h2{             animation: heroRise .7s ease .55s forwards; }
 .hero-slide.active p{              animation: heroRise .7s ease .75s forwards; }
 .hero-slide.active .hero-cta-row{  animation: heroRise .7s ease .95s forwards; }
 
@@ -225,7 +225,7 @@ header nav a:active::before {
     font-size: .9rem;
     margin-bottom: 1.1rem;
 }
-.hero-slide h1{
+.hero-slide h1, .hero-slide h2{
     font-size: 3.2rem;
     font-weight: 800;
     line-height: 1.15;
@@ -339,12 +339,12 @@ header nav a:active::before {
 
 @media (max-width: 900px){
     .hero-premium{ height: 80vh; }
-    .hero-slide h1{ font-size: 2.1rem; }
+    .hero-slide h1, .hero-slide h2{ font-size: 2.1rem; }
     .hero-float-card{ display: none; }
     .hero-arrow{ display: none; }
 }
 @media (prefers-reduced-motion: reduce){
-    .hero-slide, .hero-eyebrow, .hero-slide h1, .hero-slide p, .hero-cta-row{
+    .hero-slide, .hero-eyebrow, .hero-slide h1, .hero-slide h2, .hero-slide p, .hero-cta-row{
         transition: none !important; animation: none !important; opacity: 1 !important; transform: none !important;
     }
 }
@@ -408,7 +408,7 @@ header nav a:active::before {
    cursor: pointer;
    z-index: 999;
 }
-.trust h1{
+.trust h1, .trust h2{
     text-align: center;
     color: var(--main);
     font-weight: bold;
@@ -3659,3 +3659,15 @@ position: absolute;
     transform: rotate(90deg) scale(1.15);
     color: var(--main);
 }
+.hero-slide p.hero-slogan{ font-size:1.35rem; font-weight:700; }
+.branches{ text-align:center; }
+.branches h2{ margin-bottom:1.5rem; }
+.branches .located span{ display:block; margin-top:.5rem; }
+.branches .location-content, .branches .located{ height:auto; min-height:0; }
+.branches .located{ padding-bottom:1rem; }
+.branches > p{ margin:1.5rem 0; }
+.location.branches .location-content .located{ height:auto; width:min(320px,100%); padding:1.5rem 1rem; color:#fff; }
+.location.branches .location-content .located a{ font-size:1rem; margin-top:0; }
+@media (max-width:768px){ .hero-slide p.hero-slogan{ font-size:1rem; margin-bottom:.5rem; } .hero-slide.active .hero-slogan + p{ margin-bottom:1rem; } }
+.location.branches{ padding-top:7rem; }
+#branches{ padding-top:3rem; }
